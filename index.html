@@ -4,147 +4,409 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Idil Tuysuzoglu Lindén</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫖</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Karla:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fffdf7;
-    --ink: #111;
-    --muted: #666;
-    --link: #0000ee;
-    --visited: #551a8b;
-    --rule: #ccc;
-    --highlight: #fff3a3;
+    --bg: #faf6ec;
+    --grid: #ece5d4;
+    --ink: #2b2620;
+    --muted: #6f665b;
+    --paper: #fffdf8;
+    --red: #d9604c;
+    --red-dark: #b44a38;
+    --yellow: #f3d77a;
+    --pink: #f5dfe2;
+    --sky: #dbe9f4;
+    --mint: #dcede1;
+    --lilac: #e7e1f3;
+    --cream: #f8edc9;
+    --link: #b8432f;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #141414;
-      --ink: #eee;
-      --muted: #999;
-      --link: #8ab4ff;
-      --visited: #c9a6ff;
-      --rule: #333;
-      --highlight: #4a4300;
+      --bg: #1c1a18;
+      --grid: #262320;
+      --ink: #ede6da;
+      --muted: #b0a698;
+      --paper: #26231f;
+      --red: #c85a46;
+      --red-dark: #9c4334;
+      --yellow: #b89a3c;
+      --pink: #3d2c30;
+      --sky: #283542;
+      --mint: #283a2e;
+      --lilac: #322d40;
+      --cream: #3b3424;
+      --link: #f0a08f;
     }
   }
 
   * { box-sizing: border-box; }
+  html, body { margin: 0; }
 
   body {
-    margin: 0 auto;
-    max-width: 38rem;
-    padding: 3rem 16px 4rem;
-    background: var(--bg);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
     color: var(--ink);
-    font-family: "Times New Roman", Times, serif;
-    font-size: 1.15rem;
-    line-height: 1.55;
+    font-family: "Karla", system-ui, sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
   }
 
-  a { color: var(--link); }
-  a:visited { color: var(--visited); }
+  a { color: var(--link); text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
 
-  h1 { font-size: 2rem; margin: 0 0 .25rem; font-weight: normal; }
-  h2 { font-size: 1.15rem; margin: 2.25rem 0 .5rem; font-weight: bold; }
-
-  hr { border: 0; border-top: 1px dashed var(--rule); margin: 2rem 0; }
-
-  .sub { color: var(--muted); margin: 0; font-style: italic; }
-
-  .blink::after {
-    content: "_";
-    animation: blink 1s steps(1) infinite;
+  /* Hand-drawn outline: a wobbly border on a pseudo-element, roughened by the SVG filter. */
+  .sketch { position: relative; }
+  .sketch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--ink);
+    border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
+    filter: url(#rough);
+    pointer-events: none;
   }
-  @keyframes blink { 50% { opacity: 0; } }
 
-  ul { padding-left: 1.25rem; }
-  li { margin: .2rem 0; }
+  /* ---------- The closed book ---------- */
 
-  mark { background: var(--highlight); color: inherit; padding: 0 .15em; }
+  .intro {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.75rem;
+    overflow: hidden;
+    background: inherit;
+    transition: opacity .6s ease;
+    z-index: 10;
+  }
+  .intro.gone { opacity: 0; pointer-events: none; }
 
-  button {
-    font: inherit;
-    font-size: 1rem;
-    padding: .2rem .6rem;
-    background: transparent;
-    color: var(--ink);
-    border: 1px solid var(--ink);
+  .book {
+    position: relative;
+    width: min(240px, 58vw);
+    aspect-ratio: 3 / 4;
+    perspective: 1600px;
     cursor: pointer;
+    transform: rotate(-2deg);
+    transition: transform 1.1s ease;
   }
-  button:active { transform: translateY(1px); }
+  .book:hover { transform: rotate(0deg) scale(1.02); transition-duration: .3s; }
+  .book.open { transform: translateX(50%); transition-duration: 1.1s; }
+  .book:focus-visible { outline: 2px dashed var(--red); outline-offset: 14px; }
 
-  #fact { min-height: 3.2em; }
+  .leaves {
+    position: absolute;
+    inset: 3% 0 3% 0;
+    background: var(--paper);
+    border-radius: 3px 8px 8px 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    font-family: "Caveat", cursive;
+    font-size: 1.45rem;
+    line-height: 1.2;
+    color: var(--muted);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
 
-  .tiny { font-size: .85rem; color: var(--muted); }
-  header .tiny { margin: 0 0 .5rem; }
+  .cover {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1.1s cubic-bezier(.55,.05,.35,1);
+  }
+  .book.open .cover { transform: rotateY(-180deg); }
 
-  .wobble { display: inline-block; transition: transform .2s; }
-  .wobble:hover { transform: rotate(-6deg) scale(1.1); }
+  .cover-front, .cover-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+  .cover-front {
+    background:
+      linear-gradient(90deg, var(--red-dark) 0 11%, transparent 11%),
+      var(--red);
+    border-radius: 4px 10px 10px 4px;
+    box-shadow: 5px 5px 0 var(--ink);
+    color: #fff8ea;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem 1rem 1rem 2.2rem;
+  }
+  .cover-front h1 {
+    margin: 0;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 2.2rem;
+    line-height: .95;
+    transform: rotate(-3deg);
+  }
+  .cover-front .doodle { position: absolute; top: 16px; right: 18px; width: 26px; color: var(--yellow); transform: rotate(12deg); }
 
-  #counter { font-family: "Courier New", monospace; letter-spacing: .1em; }
+  .sticker {
+    display: inline-block;
+    background: var(--yellow);
+    color: #2b2620;
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 1.3rem;
+    padding: .1rem .7rem;
+    border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--ink);
+    transform: rotate(4deg);
+  }
+  .cover-front .sticker { position: absolute; bottom: 18px; right: -12px; }
 
-  footer { margin-top: 3rem; }
+  .cover-back {
+    transform: rotateY(180deg);
+    border-radius: 10px 4px 4px 10px;
+    background-color: var(--yellow);
+    background-image: radial-gradient(var(--red) 2.5px, transparent 3px);
+    background-size: 20px 20px;
+  }
+
+  .hint {
+    margin: 0;
+    font-family: "Caveat", cursive;
+    font-size: 1.5rem;
+    color: var(--muted);
+    transition: opacity .3s;
+  }
+  .book.open + .hint { opacity: 0; }
+
+  /* ---------- Inside the book ---------- */
+
+  .page {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 3.5rem 16px 3rem;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .page.shown { opacity: 1; transform: none; }
+
+  .title-page { text-align: center; margin: 0 0 2.75rem; }
+  .title-page h1 {
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 9vw, 3.5rem);
+    line-height: 1;
+    margin: 0 0 .5rem;
+  }
+  .title-page h1 span {
+    background: linear-gradient(transparent 62%, var(--yellow) 62% 90%, transparent 90%);
+    padding: 0 .1em;
+  }
+  .title-page .say { color: var(--muted); font-size: .95rem; margin: 0 0 1rem; }
+
+  .card {
+    background: var(--paper);
+    padding: 2rem 1.6rem 1.3rem;
+    margin: 0 0 2.25rem;
+    border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .card.pink { background: var(--pink); }
+  .card.sky { background: var(--sky); }
+  .card.mint { background: var(--mint); }
+  .card.lilac { background: var(--lilac); }
+  .card.cream { background: var(--cream); }
+
+  .tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    translate: -50% 0;
+    rotate: -2deg;
+    background: rgba(255, 255, 255, .75);
+    border: 1px dashed rgba(0, 0, 0, .2);
+    padding: 0 .9rem;
+    font-family: "Caveat", cursive;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #2b2620;
+    white-space: nowrap;
+  }
+
+  .card h2 {
+    font-family: "Caveat", cursive;
+    font-weight: 700;
+    font-size: 1.9rem;
+    line-height: 1.1;
+    margin: 0 0 .5rem;
+  }
+
+  .card p { margin: 0 0 .6rem; }
+  .card ul { margin: 0 0 .4rem; padding-left: 1.2rem; }
+  .card li { margin: .35rem 0; }
+  .card li::marker { color: var(--red); }
+  .card b { font-weight: 600; }
+
+  mark {
+    background: linear-gradient(transparent 55%, var(--yellow) 55% 92%, transparent 92%);
+    color: inherit;
+    padding: 0 .1em;
+  }
+  .card.cream mark { background: linear-gradient(transparent 55%, #fff 55% 92%, transparent 92%); }
+
+  .squiggle { display: block; width: 100px; margin: 0 auto 2rem; color: var(--muted); }
+
+  .colophon {
+    text-align: center;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .colophon b { font-family: "Caveat", cursive; font-size: 1.35rem; color: var(--ink); }
+  #counter { font-variant-numeric: tabular-nums; letter-spacing: .05em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book, .cover, .intro, .page { transition: none; }
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Idil Tuysuzoglu Lindén</h1>
-  <p class="tiny">(ee-deal / too-soo-zoh-loo / lind-ayn)</p>
-  <p class="sub">let's dance!</p>
-</header>
+<!-- Roughens edges so outlines look hand-drawn -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3"/>
+    <feDisplacementMap in="SourceGraphic" scale="3"/>
+  </filter>
+  <symbol id="star" viewBox="0 0 24 24">
+    <path d="M12 2l2.6 6.6L21.5 9l-5.3 4.6 1.7 7L12 17l-5.9 3.6 1.7-7L2.5 9l6.9-.4z" fill="currentColor" stroke="#2b2620" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+</svg>
 
-<h2>About me</h2>
-<p>
-  I live in Brooklyn and work as a professional utility player
-  (not actually, I'm too good for the Red Sox).
-  In my free time I long-distance swim, short-distance run, and bake to
-  <mark>heavily overcompensate for the calories "burned"</mark>.
-</p>
+<div class="intro" id="intro">
+  <div class="book" id="book" role="button" tabindex="0" aria-label="Open the book">
+    <div class="leaves">this book belongs to whoever is reading it</div>
+    <div class="cover">
+      <div class="cover-front">
+        <svg class="doodle" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>
+        <h1>Idil<br>Tuysuzoglu<br>Lindén</h1>
+        <span class="sticker">let's dance!</span>
+      </div>
+      <div class="cover-back"></div>
+    </div>
+  </div>
+  <p class="hint">click the book to open it</p>
+</div>
 
-<h2>Things I am currently</h2>
-<ul>
-  <li><b>reading:</b> anything Jonathan Franzen, even the crummier titles</li>
-  <li><b>listening to:</b> anything, so long as it's not the sound of my own singing</li>
-  <li><b>doing:</b> trying to solve hiring and chronic underutilization</li>
-  <li><b>writing:</b> on my <a href="https://substack.com/@idillinden">Substack</a></li>
-</ul>
+<main class="page" id="page" hidden>
 
-<h2>Strong opinions, loosely held</h2>
-<ul>
-  <li>We need to do our part in teaching everyone how to use AI, because we need to prevent a K-shaped economy.</li>
-  <li>Good people know good people, and we need to create more third spaces to find other like-minded individuals (and get off our phones).</li>
-  <li>Pizza is just really good.</li>
-</ul>
+  <header class="title-page">
+    <h1><span>Idil Tuysuzoglu Lindén</span></h1>
+    <p class="say">(ee-deal / too-soo-zoh-loo / lind-ayn)</p>
+    <span class="sticker">let's dance!</span>
+  </header>
 
-<h2>Credentials</h2>
-<ul>
-  <li>Currently: Building (TBR...)</li>
-  <li>Previously: Sana (acq. Workday, $1.1B), Einride, Northvolt</li>
-  <li>A.B. Government and Economics, Harvard, Class of 2022</li>
-  <li>Named one of Sweden's Top 100 Students (despite not being Swedish)</li>
-</ul>
+  <section class="card sketch pink">
+    <span class="tape">chapter 1</span>
+    <h2>About me</h2>
+    <p>
+      I live in Brooklyn and work as a professional utility player
+      (not actually, I'm too good for the Red Sox).
+      In my free time I long-distance swim, short-distance run, and bake to
+      <mark>heavily overcompensate for the calories "burned"</mark>.
+    </p>
+  </section>
 
-<h2>Say hi</h2>
-<p>
-  The best way to reach me is
-  <a href="mailto:idilt99@gmail.com">email</a>.
-  I also exist on <a href="https://x.com/idillinden">X</a> and
-  <a href="https://substack.com/@idillinden">Substack</a>.
-  I reply to most messages eventually.
-</p>
+  <section class="card sketch sky">
+    <span class="tape">chapter 2</span>
+    <h2>Things I am currently</h2>
+    <ul>
+      <li><b>reading:</b> anything Jonathan Franzen, even the crummier titles</li>
+      <li><b>listening to:</b> anything, so long as it's not the sound of my own singing</li>
+      <li><b>doing:</b> trying to solve hiring and chronic underutilization</li>
+      <li><b>writing:</b> on my <a href="https://substack.com/@idillinden">Substack</a></li>
+    </ul>
+  </section>
 
-<hr>
+  <section class="card sketch mint">
+    <span class="tape">chapter 3</span>
+    <h2>Strong opinions, loosely held</h2>
+    <ul>
+      <li>We need to do our part in teaching everyone how to use AI, because we need to prevent a K-shaped economy.</li>
+      <li>Good people know good people, and we need to create more third spaces to find other like-minded individuals (and get off our phones).</li>
+      <li>Pizza is just really good.</li>
+    </ul>
+  </section>
 
-<footer>
-  <p class="tiny">
-    You are visitor number <span id="counter">000001</span> (on this device, anyway).<br>
-    Last updated: <span id="updated"></span>. Made by hand, no frameworks were harmed.<br>
-    Best viewed with your eyes.
-  </p>
-</footer>
+  <section class="card sketch lilac">
+    <span class="tape">chapter 4</span>
+    <h2>Credentials</h2>
+    <ul>
+      <li>Currently: Building (TBR...)</li>
+      <li>Previously: Sana (acq. Workday, $1.1B), Einride, Northvolt</li>
+      <li>A.B. Government and Economics, Harvard, Class of 2022</li>
+      <li>Named one of Sweden's Top 100 Students (despite not being Swedish)</li>
+    </ul>
+  </section>
+
+  <section class="card sketch cream">
+    <span class="tape">the end</span>
+    <h2>Say hi</h2>
+    <p>
+      The best way to reach me is
+      <a href="mailto:idilt99@gmail.com">email</a>.
+      I also exist on <a href="https://x.com/idillinden">X</a> and
+      <a href="https://substack.com/@idillinden">Substack</a>.
+      I reply to most messages eventually.
+    </p>
+  </section>
+
+  <svg class="squiggle" viewBox="0 0 120 16" aria-hidden="true"><path d="M2 8c10-10 18 10 28 0s18 10 28 0 18 10 28 0 18 10 28 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+
+  <footer class="colophon">
+    <b>colophon</b><br>
+    This is copy no. <span id="counter">000001</span> (on this device, anyway).<br>
+    Last revised <span id="updated"></span>. Drawn by hand, mostly.
+  </footer>
+
+</main>
 
 <script>
-  // A visitor counter that only counts you.
+(() => {
+  const intro = document.getElementById("intro");
+  const book = document.getElementById("book");
+  const page = document.getElementById("page");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let opened = false;
+
+  function openBook() {
+    if (opened) return;
+    opened = true;
+    book.classList.add("open");
+    setTimeout(() => {
+      page.hidden = false;
+      intro.classList.add("gone");
+      requestAnimationFrame(() => requestAnimationFrame(() => page.classList.add("shown")));
+      setTimeout(() => intro.remove(), reduceMotion ? 0 : 700);
+    }, reduceMotion ? 0 : 1500);
+  }
+
+  book.addEventListener("click", openBook);
+  book.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openBook(); }
+  });
+
+  // A copy counter that only counts you.
   let n = 1;
   try {
     n = (parseInt(localStorage.getItem("visits") || "0", 10) || 0) + 1;
@@ -154,6 +416,7 @@
 
   document.getElementById("updated").textContent =
     new Date(document.lastModified).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+})();
 </script>
 
 </body>
